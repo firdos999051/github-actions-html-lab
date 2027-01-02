@@ -1,40 +1,33 @@
-name: HTML Website CI CD
+name: Self Hosted Runner Deployment
 
 on:
   push:
     branches:
-      - master
-
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+      - main
 
 jobs:
   deploy:
-    runs-on: ubuntu-latest
-
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: [self-hosted, linux, x64]
 
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Verify HTML
+      - name: Check Runner
         run: |
-          test -f index.html
-          echo "HTML file found"
-
-      - name: Setup GitHub Pages
-        uses: actions/configure-pages@v5
-
-      - name: Upload Website
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: .
+          echo "Self Hosted Runner Working"
+          hostname
+          uname -a
 
       - name: Deploy Website
-        id: deployment
-        uses: actions/deploy-pages@v4
+        run: |
+          sudo cp index.html /var/www/html/index.html
+
+      - name: Restart Apache
+        run: |
+          sudo systemctl restart apache2
+
+      - name: Deployment Successful
+        run: |
+          echo "Website deployed successfully!"
+          echo "Website: http://YOUR-EC2-PUBLIC-IP"
